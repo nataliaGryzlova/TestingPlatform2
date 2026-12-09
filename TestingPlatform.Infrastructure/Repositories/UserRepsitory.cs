@@ -32,6 +32,7 @@ public class UserRepository(AppDbContext appDbContext, IMapper mapper) : IUserRe
 
     public async Task<int> CreateAsync(UserDto userDto)
     {
+
         if (await appDbContext.Users.AnyAsync(u => u.Login == userDto.Login))
             throw new ArgumentException($"Пользователь с логином {userDto.Login} уже существует.");
 
@@ -40,6 +41,7 @@ public class UserRepository(AppDbContext appDbContext, IMapper mapper) : IUserRe
 
         var user = mapper.Map<User>(userDto);
         user.PasswordHash = userDto.Password;
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(userDto.Password);
 
         await appDbContext.Users.AddAsync(user);
         await appDbContext.SaveChangesAsync();

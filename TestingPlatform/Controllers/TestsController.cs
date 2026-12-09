@@ -1,9 +1,11 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TestingPlatform.Application.Dtos;
 using TestingPlatform.Application.Interfaces;
 using TestingPlatform.Requests.Test;
 using TestingPlatform.Responses.Test;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TestingPlatform.Controllers;
 
@@ -12,10 +14,11 @@ namespace TestingPlatform.Controllers;
 public class TestsController(ITestRepository testRepository, IMapper mapper) : ControllerBase
 {
     [HttpGet("manage")]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> GetAllTests(
-        [FromQuery] bool? isPublic,
-        [FromQuery] List<int>? groupIds = null,
-        [FromQuery] List<int>? studentIds = null)
+    [FromQuery] bool? isPublic,
+    [FromQuery] List<int>? groupIds = null,
+    [FromQuery] List<int>? studentIds = null)
     {
         var tests = await testRepository.GetAllAsync(
             isPublic,

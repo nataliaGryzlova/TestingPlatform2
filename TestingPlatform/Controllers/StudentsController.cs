@@ -1,17 +1,18 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TestingPlatform.Application.Dtos;
 using TestingPlatform.Application.Interfaces;
 using TestingPlatform.Domain.Enums;
-using TestingPlatform.Responses.Student;
 using TestingPlatform.Requests.Student;
+using TestingPlatform.Responses.Student;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
-public class StudentsController(IStudentRepository studentRepository,
-IUserRepository userRepository, IMapper mapper) : ControllerBase
+public class StudentsController(IStudentRepository studentRepository, IUserRepository userRepository, IMapper mapper) : ControllerBase
 {
-  
+
     [HttpGet]
 public async Task<IActionResult> GetStudents()
     {
