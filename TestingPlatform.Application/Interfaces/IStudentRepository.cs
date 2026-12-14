@@ -12,4 +12,6 @@ public interface IStudentRepository
     Task UpdateAsync(StudentDto studentDto);
     
     Task DeleteAsync(int id);
+
+    Task<StudentDto?> GetStudentByUserId(int userId);
 }

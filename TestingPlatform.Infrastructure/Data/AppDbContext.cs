@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TestingPlatform.Domain.Enums;
 using TestingPlatform.Domain.Models;
 
 namespace TestingPlatform.Infrastructure.Data;
@@ -21,6 +22,8 @@ public class AppDbContext : DbContext
     public DbSet<TestResult> TestResults => Set<TestResult>();
 
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -203,5 +206,29 @@ public class AppDbContext : DbContext
             new Group { Id = 1, Name = "кп10", DirectionId = 2, CourseId = 2, ProjectId = 1 },
             new Group { Id = 2, Name = "пп5", DirectionId = 1, CourseId = 1, ProjectId = 2 }
         );
+
+        modelBuilder.Entity<RefreshToken>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.TokenHash);
+            e.HasOne(x => x.User)
+                .WithMany(u => u.RefreshTokens)
+                .HasForeignKey(x => x.UserId);
+        });
+
+        modelBuilder.Entity<User>().HasData(
+    new User
+    {
+        Id = 100,
+        FirstName = "Иван",
+        MiddleName = "Иванович",
+        LastName = "Иванов",
+        Login = "manager",
+        Email = "manager@local",
+        PasswordHash = "$2a$11$pThhbbceEToQ9dK9L/7yo.hZ/hi6Kg4mlXa5Z0X8T3OF61O0wHGUW",
+        Role = UserRole.Manager,
+        CreatedAt = DateTime.UtcNow
+    });
+
     }
 }

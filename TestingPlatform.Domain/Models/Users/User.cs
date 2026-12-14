@@ -25,5 +25,7 @@ namespace TestingPlatform.Domain.Models
 
         [JsonIgnore]
         public Student? Student { get; set; }
+
+        public List<RefreshToken> RefreshTokens { get; set; }
     }
 }

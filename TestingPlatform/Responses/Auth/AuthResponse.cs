@@ -1,4 +1,5 @@
 ﻿using TestingPlatform.Domain.Enums;
+using TestingPlatform.Responses.Student;
 
 namespace TestingPlatform.Responses.Auth;
 
@@ -11,4 +12,5 @@ public class AuthResponse
     public string? MiddleName { get; set; }
     public string LastName { get; set; }
     public UserRole Role { get; set; }
+    public StudentResponse? Student { get; set; }
 }

@@ -5,6 +5,7 @@ using TestingPlatform.Application.Dtos;
 using TestingPlatform.Application.Interfaces;
 using TestingPlatform.Requests.Test;
 using TestingPlatform.Responses.Test;
+using TestingPlatform.Extensions;
 using Microsoft.AspNetCore.Authorization;
 
 namespace TestingPlatform.Controllers;
@@ -28,9 +29,12 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
         return Ok(mapper.Map<IEnumerable<TestResponse>>(tests));
     }
 
-    [HttpGet("student/{studentId:int}")]
-    public async Task<IActionResult> GetAllTestsForStudent(int studentId)
+    [HttpGet("available")]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> GetTestsForStudent()
     {
+        var studentId = HttpContext.TryGetUserId();
+
         var tests = await testRepository.GetAllForStudent(studentId);
 
         return Ok(mapper.Map<IEnumerable<TestForStudentResponse>>(tests));
