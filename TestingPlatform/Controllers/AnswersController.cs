@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TestingPlatform.Application.Dtos;
 using TestingPlatform.Application.Interfaces;
@@ -7,6 +8,7 @@ using TestingPlatform.Responses.Answer;
 
 namespace TestingPlatform.Controllers;
 
+[Authorize(Roles = "Manager")]
 [ApiController]
 [Route("api/[controller]")]
 public class AnswersController(IAnswerRepository answerRepository, IMapper mapper) : ControllerBase

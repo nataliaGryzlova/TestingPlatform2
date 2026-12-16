@@ -327,4 +327,19 @@ public class TestRepository(AppDbContext appDbContext, IMapper mapper) : ITestRe
             .Take(top)
             .ToListAsync();
     }
+
+    public async Task<TestDto?> GetByIdForStudentAsync(int testId, int studentId)
+    {
+        var test = await appDbContext.Tests
+            .Include(t => t.Questions)
+            .ThenInclude(q => q.Answers)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(t => t.Id == testId &&
+                                      (t.IsPublic || t.Students.Any(s => s.Id == studentId) || t.Groups.Any(g => g.Students.Any(s => s.Id == studentId))));
+
+        if (test == null)
+            return null;
+
+        return mapper.Map<TestDto>(test);
+    }
 }

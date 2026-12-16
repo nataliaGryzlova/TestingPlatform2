@@ -17,4 +17,5 @@ public interface ITestRepository
     Task<IEnumerable<object>> GetDirectionAveragesAsync();
     Task<IEnumerable<object>> GetTestTimelineByPublicAsync();
     Task<IEnumerable<object>> GetTopGroupsByTestCountAsync(int top = 10);
+    Task<TestDto?> GetByIdForStudentAsync(int testId, int studentId);
 }

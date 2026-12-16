@@ -1,12 +1,14 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TestingPlatform.Application.Dtos;
 using TestingPlatform.Application.Interfaces;
-using TestingPlatform.Responses.Group;
 using TestingPlatform.Requests.Group;
+using TestingPlatform.Responses.Group;
 
 namespace TestingPlatform.Controllers;
 
+[Authorize(Roles = "Manager")]
 [ApiController]
 [Route("api/[controller]")]
 public class GroupsController(IGroupRepository groupRepository, IMapper

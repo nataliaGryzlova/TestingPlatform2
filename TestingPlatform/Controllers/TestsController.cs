@@ -6,7 +6,6 @@ using TestingPlatform.Application.Interfaces;
 using TestingPlatform.Requests.Test;
 using TestingPlatform.Responses.Test;
 using TestingPlatform.Extensions;
-using Microsoft.AspNetCore.Authorization;
 
 namespace TestingPlatform.Controllers;
 
@@ -17,9 +16,9 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     [HttpGet("manage")]
     [Authorize(Roles = "Manager")]
     public async Task<IActionResult> GetAllTests(
-    [FromQuery] bool? isPublic,
-    [FromQuery] List<int>? groupIds = null,
-    [FromQuery] List<int>? studentIds = null)
+        [FromQuery] bool? isPublic,
+        [FromQuery] List<int>? groupIds = null,
+        [FromQuery] List<int>? studentIds = null)
     {
         var tests = await testRepository.GetAllAsync(
             isPublic,
@@ -41,6 +40,7 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     }
 
     [HttpGet("{id:int}/manage")]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> GetTestById(int id)
     {
         var test = await testRepository.GetByIdAsync(id);
@@ -49,6 +49,7 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     }
 
     [HttpGet("recent")]
+    [Authorize]
     public async Task<IActionResult> GetTopRecent([FromQuery] int count = 5)
     {
         var tests = await testRepository.GetTopRecentAsync(count);
@@ -57,6 +58,7 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     }
 
     [HttpPost]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> CreateTest([FromBody] CreateTestRequest request)
     {
         var id = await testRepository.CreateAsync(mapper.Map<TestDto>(request));
@@ -65,6 +67,7 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> UpdateTest(int id, [FromBody] UpdateTestRequest request)
     {
         request.Id = id;
@@ -75,6 +78,7 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> DeleteTest(int id)
     {
         await testRepository.DeleteAsync(id);
@@ -83,32 +87,51 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     }
 
     [HttpGet("statistics/count-by-type")]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> GetTestCountByType()
     {
         return Ok(await testRepository.GetTestCountByTypeAsync());
     }
 
     [HttpGet("statistics/courses")]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> GetCourseStats()
     {
         return Ok(await testRepository.GetCourseStatsAsync());
     }
 
     [HttpGet("statistics/directions")]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> GetDirectionAverages()
     {
         return Ok(await testRepository.GetDirectionAveragesAsync());
     }
 
     [HttpGet("statistics/timeline")]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> GetTestTimeline()
     {
         return Ok(await testRepository.GetTestTimelineByPublicAsync());
     }
 
     [HttpGet("statistics/top-groups")]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> GetTopGroups([FromQuery] int top = 10)
     {
         return Ok(await testRepository.GetTopGroupsByTestCountAsync(top));
+    }
+
+    [HttpGet("{id:int}/student")]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> GetTestForStudentById(int id)
+    {
+        var studentId = HttpContext.TryGetUserId();
+
+        var test = await testRepository.GetByIdForStudentAsync(id, studentId);
+
+        if (test == null)
+            return NotFound();
+
+        return Ok(mapper.Map<TestForStudentResponse>(test));
     }
 }
