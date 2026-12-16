@@ -9,5 +9,9 @@ public class UpdateAnswerRequest
     [Required]
     public string Text { get; set; }
 
+    [Required]
     public bool IsCorrect { get; set; }
+
+    [Required]
+    public int QuestionId { get; set; }
 }
